@@ -1,0 +1,7 @@
+A throwing-storage: PASS frames=840 peakWave=2 resumeCalls=1
+B normal-storage 45s: PASS frames=2760 peakWave=5 storedBest=777
+C corrupted "abc": PASS best=0
+C corrupted "-50": PASS best=0
+C corrupted "NaN": PASS best=0
+C corrupted "": PASS best=0
+ALL SIM PASS

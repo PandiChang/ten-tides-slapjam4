@@ -13,12 +13,12 @@ const W=720,H=1280;let scale=1;
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H);scale=s;cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px';}
 addEventListener('resize',fit);fit();
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, rnd=(a,b)=>a+Math.random()*(b-a);
-let state='title',score=0,best=+(localStorage.getItem('tentides_best')||0),lives=3,wave=1,tide=1,timer=10,quota=5,got=0,shake=0,flash=0,time=0,last=0,msg='',msgT=0;
+let state='title',score=0,best=(()=>{try{return Math.max(0,parseInt(localStorage.getItem('tentides_best'),10)||0);}catch(e){return 0;}})(),lives=3,wave=1,tide=1,timer=10,quota=5,got=0,shake=0,flash=0,time=0,last=0,msg='',msgT=0;
 let boat={x:360,y:1080,tx:360,tilt:0,inv:0},items=[],parts=[],stars=[];
 for(let i=0;i<90;i++)stars.push({x:rnd(0,W),y:rnd(0,520),r:rnd(1,2.6),p:rnd(0,6.28)});
-let AC=null;function beep(f,d=.12,type='sine',g=.06){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(g,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+let AC=null;function beep(f,d=.12,type='sine',g=.06){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'){const rp=AC.resume();if(rp&&rp.catch)rp.catch(()=>{});}const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(g,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
 function burst(px,py,col,n=16){for(let i=0;i<n;i++){const a=rnd(0,6.28),s=rnd(40,260);parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,l:rnd(.35,.8),col,r:rnd(2,5)});}}
-function reset(){score=0;lives=3;wave=1;tide=1;timer=10;quota=5;got=0;items=[];parts=[];boat={x:360,y:1080,tx:360,tilt:0,inv:0};state='play';msg='Catch 5 lanterns before the tide turns!';msgT=2.6;}
+function reset(){score=0;lives=3;wave=1;tide=1;timer=10;quota=5;got=0;spawnT=0;items=[];parts=[];boat={x:360,y:1080,tx:360,tilt:0,inv:0};state='play';msg='Catch 5 lanterns before the tide turns!';msgT=2.6;}
 function spawn(){const rock=Math.random()<Math.min(.16+wave*.025,.38);
  items.push({x:rnd(50,670),y:-50,vy:rnd(215,300)+wave*16,vx:0,r:rock?rnd(30,44):26,rock,rot:rnd(0,6.28),vr:rnd(-1.4,1.4),ph:rnd(0,6.28)});}
 let spawnT=0;
@@ -30,7 +30,7 @@ function tideTurn(){tide*=-1;wave++;flash=1;shake=Math.max(shake,7);
  burst(360,180,'#9be7ff',34);}
 function hit(it){if(boat.inv>0)return;lives--;boat.inv=1.4;shake=16;burst(it.x,it.y,'#ff8a7a',26);beep(140,.3,'sawtooth',.08);
  msg=lives>0?'Rock! '+lives+(lives===1?' hull left':' hulls left'):'The tide takes the last lantern…';msgT=2;
- if(lives<=0){state='over';if(score>best){best=score;localStorage.setItem('tentides_best',best);}}}
+ if(lives<=0){state='over';if(score>best){best=score;try{localStorage.setItem('tentides_best',best);}catch(e){}}}}
 function update(dt){time+=dt;if(msgT>0)msgT-=dt;if(flash>0)flash=Math.max(0,flash-dt*1.6);if(shake>0)shake=Math.max(0,shake-dt*38);
  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=320*dt;p.l-=dt;}parts=parts.filter(p=>p.l>0);
  if(state!=='play')return;
@@ -102,7 +102,7 @@ function drawHUD(){ // timer ring: the 10 seconds, always visible
   text(msg,360,247,27,'#fff');x.globalAlpha=1;}}
 function panel(title,lines,btn){x.fillStyle='rgba(2,14,24,.58)';x.fillRect(0,0,W,H);
  x.fillStyle='rgba(6,36,58,.94)';rr(56,300,608,560,30);x.fill();x.strokeStyle='rgba(155,231,255,.5)';x.lineWidth=3;x.stroke();
- text(title,360,392,74,'#ffd873');let yy=486;for(const l of lines){text(l,360,yy,31,'#eaf7ff','center',650);yy+=48;}
+ text(title,360,382,74,'#ffd873');let yy=456;for(const l of lines){text(l,360,yy,29,'#eaf7ff','center',650);yy+=36;}
  x.fillStyle='#ffb84d';rr(190,724,340,92,46);x.fill();text(btn,360,771,38,'#442200');}
 function draw(){x.save();if(shake>0)x.translate(rnd(-shake,shake),rnd(-shake,shake));
  drawBG();for(const it of items)drawItem(it);drawBoat();
@@ -117,8 +117,12 @@ function pos(e){const r=cv.getBoundingClientRect();const t=e.touches?e.touches[0
 function press(e){e.preventDefault();const p=pos(e);
  if(state!=='play'){if(p.x>150&&p.x<570&&p.y>680&&p.y<860){beep(660,.12,'triangle',.06);reset();}return;}
  boat.tx=p.x;}
-cv.addEventListener('pointerdown',press);cv.addEventListener('pointermove',e=>{if(state==='play'){e.preventDefault();boat.tx=pos(e).x;}});
-cv.addEventListener('touchstart',press,{passive:false});cv.addEventListener('touchmove',e=>{e.preventDefault();if(state==='play')boat.tx=pos(e).x;},{passive:false});
+let activePointer=null;
+cv.addEventListener('pointerdown',e=>{activePointer=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(err){}press(e);});
+cv.addEventListener('pointermove',e=>{if(state==='play'&&(e.pointerType==='mouse'||e.pointerId===activePointer)){e.preventDefault();boat.tx=pos(e).x;}});
+const endPointer=e=>{if(e.pointerId===activePointer)activePointer=null;};
+cv.addEventListener('pointerup',endPointer);cv.addEventListener('pointercancel',endPointer);
+if(!window.PointerEvent){cv.addEventListener('touchstart',press,{passive:false});cv.addEventListener('touchmove',e=>{e.preventDefault();if(state==='play')boat.tx=pos(e).x;},{passive:false});}
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')boat.tx=clamp(boat.tx-72,62,658);
  if(e.key==='ArrowRight'||e.key==='d')boat.tx=clamp(boat.tx+72,62,658);
  if((e.key===' '||e.key==='Enter')&&state!=='play')reset();});

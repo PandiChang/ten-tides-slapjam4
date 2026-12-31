@@ -1,0 +1,108 @@
+{
+ "gate": "equivalent-mechanical",
+ "exit": 0,
+ "checks": [
+  {
+   "check": "zip_hash_bound",
+   "pass": true,
+   "detail": "ee5fb74e7460bd002e94edaccf8fc3d33c3901966959734c5761b296681c55e1"
+  },
+  {
+   "check": "index_hash_bound",
+   "pass": true,
+   "detail": "0316d3829844c18b2b84b64cb2aa5c01bc55885943c9addea85434f0ff44fb5f"
+  },
+  {
+   "check": "zip_bytes",
+   "pass": true,
+   "detail": "5138"
+  },
+  {
+   "check": "index_bytes",
+   "pass": true,
+   "detail": "11873"
+  },
+  {
+   "check": "zip_single_root_index",
+   "pass": true,
+   "detail": "['index.html']"
+  },
+  {
+   "check": "fresh_unzip_inner_hash",
+   "pass": true,
+   "detail": "0316d3829844c18b2b84b64cb2aa5c01bc55885943c9addea85434f0ff44fb5f"
+  },
+  {
+   "check": "no_external_refs",
+   "pass": true,
+   "detail": "[]"
+  },
+  {
+   "check": "canvas_720x1280",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "title_present",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "script_block_found",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "node_check_exit0",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "headless_sim_exit0",
+   "pass": true,
+   "detail": "ALL SIM PASS"
+  },
+  {
+   "check": "sim_all_pass",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "cover_present",
+   "pass": true,
+   "detail": "423f1f58d088ee1ad2e337e45e517cd30e0b859c4b0aee251e881db9cab298e8"
+  },
+  {
+   "check": "file_present:evidence/anti-collision-20261231.md",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "file_present:evidence/itch-prefill-20261231.md",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "file_present:evidence/manifest-frozen-20261231.json",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "file_present:RECHECK.md",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "file_present:GATE-MATRIX.md",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "file_present:ISSUES.md",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "zip_sha256": "ee5fb74e7460bd002e94edaccf8fc3d33c3901966959734c5761b296681c55e1",
+ "index_sha256": "0316d3829844c18b2b84b64cb2aa5c01bc55885943c9addea85434f0ff44fb5f"
+}
